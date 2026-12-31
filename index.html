@@ -152,9 +152,10 @@
     </div>
     <div class="reveal-card" id="rc-4" data-accent="sage">
       <div class="rc-icon">🎉</div>
-      <div class="rc-tag mono">CATEGORY 04 · SOON</div>
+      <div class="rc-tag mono">CATEGORY 04 · NOW OPEN</div>
       <div class="rc-title">동아리 · 학생회</div>
-      <div class="rc-desc">모집 정보와 행사 소식<br>곧 만나요</div>
+      <div class="rc-desc">학생 단체 26곳 소개<br>인스타그램까지 한눈에</div>
+      <a class="rc-link mono" href="https://seung341.github.io/gmuk-school-guide/clubs_site.html">바로가기 →</a>
     </div>
     <div class="reveal-card" id="rc-5" data-accent="stamp">
       <div class="rc-icon">❓</div>
@@ -194,11 +195,11 @@
         <div class="sc-title">자취 · 원룸</div>
         <div class="sc-desc">송도 근처 매물, 보증금 시세, 동네 꿀팁</div>
       </div>
-      <div class="showcase-card">
-        <div class="sc-badge">SOON</div>
+      <div class="showcase-card" id="sc-clubs" style="cursor:pointer;">
+        <div class="sc-badge">NOW<br>OPEN</div>
         <div class="sc-icon">🎉</div>
         <div class="sc-title">동아리 · 학생회</div>
-        <div class="sc-desc">모집 공고, 행사 일정, 활동 후기</div>
+        <div class="sc-desc">일반 · 공연 · 스포츠 동아리와 학생회, 인스타그램 바로가기</div>
       </div>
       <div class="showcase-card">
         <div class="sc-badge">SOON</div>
@@ -248,6 +249,10 @@
 
   document.getElementById('sc-housing').addEventListener('click', () => {
     window.location.href = 'https://seung341.github.io/gmuk-school-guide/housing_site.html';
+  });
+
+  document.getElementById('sc-clubs').addEventListener('click', () => {
+    window.location.href = 'https://seung341.github.io/gmuk-school-guide/clubs_site.html';
   });
 
   // ---------- pinned scroll-triggered cards ----------
