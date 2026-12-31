@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>우리 학교 생활 가이드</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%8F%AB</text></svg>">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500&family=JetBrains+Mono:wght@400;700&family=Young+Serif&display=swap">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -50,38 +50,124 @@
     50% { box-shadow: 0 0 0 16px rgba(201,162,75,0), 0 8px 24px rgba(0,0,0,0.3); }
   }
 
-  /* ---------- pinned card reveal ---------- */
-  #cards-section { height: 510vh; }
-  #cards-pin { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  /* ---------- pinned 3D book reveal ---------- */
+  #cards-section { height: 880vh; }
+  #cards-pin { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; }
   #cards-pin .section-label { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: 0.15em; color: var(--amber); }
   #cards-glow {
     position: absolute; inset: 0; z-index: -1; opacity: 0; filter: blur(90px);
     background: radial-gradient(circle at 50% 50%, var(--stamp) 0%, transparent 65%);
     transition: opacity 0.4s ease;
   }
-  .reveal-card {
-    position: absolute; width: min(84vw, 360px); background: var(--paper-raised); color: var(--ink);
-    border: 1px solid var(--hairline); border-top: 4px solid var(--ink); border-radius: 14px;
-    padding: 34px 28px; text-align: center; opacity: 0; pointer-events: none;
-    box-shadow: 0 24px 50px rgba(0,0,0,0.35);
-    will-change: transform, opacity;
-  }
-  .reveal-card .rc-icon, .reveal-card .rc-tag, .reveal-card .rc-title, .reveal-card .rc-desc {
-    opacity: 0; transform: translateY(14px);
-  }
-  .reveal-card .rc-link {
-    display: inline-block; margin-top: 14px; font-size: 12px; letter-spacing: 0.05em;
-    color: var(--stamp); text-decoration: none; border-bottom: 1px solid var(--stamp);
-    padding-bottom: 2px; transition: opacity .15s ease;
-  }
-  .reveal-card .rc-link:hover { opacity: 0.7; }
-  .card-dots { position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
-  .card-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(247,244,236,0.3); transition: background .3s ease, transform .3s ease; }
+  .card-dots { position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 5; }
+  .card-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: rgba(247,244,236,0.3); cursor: pointer; transition: background .3s ease, transform .3s ease; }
+  .card-dot::after { content: ''; position: absolute; inset: -8px; }
   .card-dot.active { background: var(--amber); transform: scale(1.4); }
-  .reveal-card .rc-icon { font-size: 40px; margin-bottom: 14px; }
-  .reveal-card .rc-tag { font-size: 11px; letter-spacing: 0.1em; color: var(--stamp); margin-bottom: 8px; }
-  .reveal-card .rc-title { font-family: 'Noto Serif KR', serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
-  .reveal-card .rc-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+
+  #book-mount { width: 100%; display: flex; justify-content: center; }
+  #book {
+    --bw: min(92vw, calc((100vh - 230px) * 1.6), 1040px);
+    --u: calc(var(--bw) / 100);
+    position: relative; width: var(--bw); height: calc(var(--bw) / 1.6); perspective: 2600px;
+  }
+  #book.single {
+    --bw: min(82vw, calc((100vh - 230px) * 0.75), 400px);
+    --u: calc(var(--bw) / 50);
+    height: calc(var(--bw) / 0.75);
+  }
+  .leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+  #book.single .leaf { left: 0; width: 100%; }
+  .leaf-base { z-index: 1; }
+  .face {
+    position: absolute; inset: 0; overflow: hidden; background: var(--paper);
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    box-shadow: 0 22px 44px rgba(0,0,0,0.38);
+  }
+  .face.front { border-radius: 0 14px 14px 0; }
+  .face.back { transform: rotateY(180deg); border-radius: 14px 0 0 14px; }
+  .shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 4; }
+  .shade-under { background: linear-gradient(to right, rgba(0,0,0,.32), rgba(0,0,0,0) 55%); }
+  .shade-flip { background: linear-gradient(to right, rgba(0,0,0,.4), rgba(0,0,0,.04)); }
+  .face.back .shade-flip { background: linear-gradient(to left, rgba(0,0,0,.4), rgba(0,0,0,.04)); }
+  .spine-shade { position: absolute; top: 0; bottom: 0; width: calc(var(--u) * 2.4); pointer-events: none; z-index: 3; }
+  .face.front .spine-shade { left: 0; background: linear-gradient(to right, rgba(0,0,0,.11), transparent); }
+  .face.back .spine-shade { right: 0; background: linear-gradient(to left, rgba(0,0,0,.11), transparent); }
+
+  /* cover */
+  .cover {
+    background: radial-gradient(circle at 30% 20%, rgba(232,196,104,.14), transparent 55%), #0B2E1D; color: var(--paper);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: calc(var(--u) * 5);
+  }
+  .cover::before { content: ''; position: absolute; inset: calc(var(--u) * 2.4); border: 1px solid rgba(232,196,104,.5); border-radius: 6px; pointer-events: none; }
+  .cover .cv-eyebrow { font-size: max(9px, calc(var(--u) * 1.15)); letter-spacing: .2em; color: #E8C468; margin-bottom: calc(var(--u) * 2.4); }
+  .cover .cv-title { font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: calc(var(--u) * 5.4); line-height: 1.22; }
+  .cover .cv-rule { width: calc(var(--u) * 8); height: 2px; background: #E8C468; margin: calc(var(--u) * 2.2) 0; }
+  .cover .cv-sub { font-size: max(10px, calc(var(--u) * 1.45)); line-height: 1.7; opacity: .8; }
+  .cover .cv-foot { position: absolute; bottom: calc(var(--u) * 4.2); font-size: max(9px, calc(var(--u) * 1.1)); letter-spacing: .15em; color: rgba(232,196,104,.75); }
+
+  /* spreads */
+  .sp { position: absolute; top: 0; left: 0; width: 200%; height: 100%; background: var(--c); color: var(--fg); overflow: hidden; }
+  .face.is-right .sp { left: -100%; }
+  .face.is-left .sp { left: 0; }
+  #book.single .sp { left: 0; width: 100%; }
+  .sp-bg {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 18% 18%, rgba(255,255,255,.16), transparent 42%),
+      radial-gradient(circle at 88% 92%, rgba(0,0,0,.22), transparent 50%),
+      radial-gradient(rgba(255,255,255,.09) 1px, transparent 1.6px);
+    background-size: auto, auto, 14px 14px;
+  }
+  .sp-word {
+    position: absolute; left: calc(var(--u) * 55); top: calc(var(--u) * 9);
+    font-family: 'Young Serif', 'Noto Serif KR', serif; font-weight: 400; line-height: 1; letter-spacing: 0; white-space: nowrap;
+    font-size: calc(var(--u) * var(--ws) * .5); color: var(--fg); opacity: .96;
+  }
+  .sp-art { position: absolute; left: 0; top: 0; width: calc(var(--u) * 50); height: calc(var(--u) * 62.5); display: flex; align-items: center; justify-content: center; }
+  .sp-art svg { width: calc(var(--u) * 36); height: auto; overflow: visible; filter: drop-shadow(0 calc(var(--u) * .8) calc(var(--u) * 1.2) rgba(0,0,0,.22)); }
+  .sp-art.small { left: calc(var(--u) * 4); top: auto; bottom: calc(var(--u) * 3); width: calc(var(--u) * 26); height: calc(var(--u) * 20); justify-content: flex-start; }
+  .sp-art.small svg { width: calc(var(--u) * 24); }
+  .sp-art .f { fill: var(--fg); } .sp-art .a { fill: var(--ac); } .sp-art .c { fill: var(--c); }
+  .sp-art .sf { stroke: var(--fg); fill: none; } .sp-art .sa { stroke: var(--ac); fill: none; } .sp-art .sc { stroke: var(--c); fill: none; }
+  .sp-tag { position: absolute; left: calc(var(--u) * 4); top: calc(var(--u) * 3.6); font-size: max(10px, calc(var(--u) * 1.25)); letter-spacing: .12em; color: var(--ac); }
+  .sp-info { position: absolute; right: calc(var(--u) * 5); bottom: calc(var(--u) * 5); width: calc(var(--u) * 36); }
+  .sp-title { font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: max(17px, calc(var(--u) * 3.6)); margin-bottom: calc(var(--u) * 1); }
+  .sp-desc { font-size: max(11.5px, calc(var(--u) * 1.5)); line-height: 1.65; opacity: .9; }
+  .sp-link {
+    display: inline-block; margin-top: calc(var(--u) * 1.8); font-size: max(11px, calc(var(--u) * 1.3)); letter-spacing: .04em;
+    color: var(--fg); text-decoration: none; border: 1px solid currentColor; border-radius: 999px; padding: .55em 1.3em;
+    background: rgba(255,255,255,.08); transition: background .15s ease;
+  }
+  .sp-link:hover { background: rgba(255,255,255,.24); }
+  .sp-soon {
+    display: inline-block; margin-top: calc(var(--u) * 1.8); border: 2px solid var(--ac); color: var(--ac); padding: .4em .9em;
+    transform: rotate(-4deg); font-size: max(11px, calc(var(--u) * 1.3)); font-weight: 700; letter-spacing: .1em;
+  }
+  .sp-end-head { position: absolute; left: calc(var(--u) * 6); top: 50%; transform: translateY(-50%); font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: calc(var(--u) * 5.4); line-height: 1.25; }
+  .sp-end-links { position: absolute; right: calc(var(--u) * 5); top: 50%; transform: translateY(-50%); width: calc(var(--u) * 38); list-style: none; }
+  .sp-end-links a {
+    display: flex; justify-content: space-between; align-items: baseline; padding: calc(var(--u) * 1.3) 0;
+    border-bottom: 1px solid rgba(247,244,236,.22); color: var(--fg); text-decoration: none;
+    font-family: 'Noto Serif KR', serif; font-size: max(14px, calc(var(--u) * 2.3)); transition: color .15s ease, padding .15s ease;
+  }
+  .sp-end-links a:hover { color: var(--ac); padding-left: .4em; }
+  .sp-end-links .n { font-family: 'JetBrains Mono', monospace; font-size: .6em; color: var(--ac); margin-right: .9em; }
+  .sp-end-links .go { font-family: 'JetBrains Mono', monospace; font-size: .7em; opacity: .7; }
+
+  /* single-page layout (phones) */
+  #book.single .sp { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: calc(var(--u) * 4); gap: calc(var(--u) * 1.8); }
+  #book.single .sp > *:not(.sp-bg) { position: static; transform: none; width: auto; }
+  #book.single .sp-bg { position: absolute; }
+  #book.single .sp-tag { order: 0; }
+  #book.single .sp-art { order: 1; position: static; width: auto; height: auto; }
+  #book.single .sp-art svg { width: auto; height: calc(var(--u) * 24); }
+  #book.single .sp-art.small { display: none; }
+  #book.single .sp-word { order: 2; }
+  #book.single .sp-info { order: 3; width: 100%; }
+  #book.single .sp-end-head { font-size: calc(var(--u) * 4.4); }
+  #book.single .sp-end-links { width: 100%; }
+  .blank { background: #F1ECDD repeating-linear-gradient(to bottom, transparent 0 22px, rgba(30,42,53,.07) 22px 23px); }
 
   /* ---------- horizontal showcase ---------- */
   #horiz-section { height: 320vh; }
@@ -129,47 +215,8 @@
   <div id="cards-pin">
     <div id="cards-glow"></div>
     <div class="section-label mono">SCROLL TO REVEAL</div>
-    <div class="reveal-card" id="rc-1" data-accent="sage">
-      <div class="rc-icon">📜</div>
-      <div class="rc-tag mono">CATEGORY 01 · NOW OPEN</div>
-      <div class="rc-title">학칙</div>
-      <div class="rc-desc">휴학 · 복학 · 학점 초과신청<br>학사경고까지 한눈에</div>
-      <a class="rc-link mono" href="https://seung341.github.io/gmuk-school-guide/rules_site.html">바로가기 →</a>
-    </div>
-    <div class="reveal-card" id="rc-2" data-accent="stamp">
-      <div class="rc-icon">📚</div>
-      <div class="rc-tag mono">CATEGORY 02 · NOW OPEN</div>
-      <div class="rc-title">강의 평가</div>
-      <div class="rc-desc">수강신청 전 꼭 확인하는<br>강의 · 교수 후기</div>
-      <a class="rc-link mono" href="https://seung341.github.io/gmuk-school-guide/course_review_site.html#/courses">바로가기 →</a>
-    </div>
-    <div class="reveal-card" id="rc-3" data-accent="amber">
-      <div class="rc-icon">🏠</div>
-      <div class="rc-tag mono">CATEGORY 03 · NOW OPEN</div>
-      <div class="rc-title">자취 · 원룸</div>
-      <div class="rc-desc">보증금, 매물, 동네 정보까지<br>지역 비교부터 계약까지</div>
-      <a class="rc-link mono" href="https://seung341.github.io/gmuk-school-guide/housing_site.html">바로가기 →</a>
-    </div>
-    <div class="reveal-card" id="rc-4" data-accent="sage">
-      <div class="rc-icon">🎉</div>
-      <div class="rc-tag mono">CATEGORY 04 · NOW OPEN</div>
-      <div class="rc-title">동아리 · 학생회</div>
-      <div class="rc-desc">학생 단체 26곳 소개<br>인스타그램까지 한눈에</div>
-      <a class="rc-link mono" href="https://seung341.github.io/gmuk-school-guide/clubs_site.html">바로가기 →</a>
-    </div>
-    <div class="reveal-card" id="rc-5" data-accent="stamp">
-      <div class="rc-icon">❓</div>
-      <div class="rc-tag mono">CATEGORY 05 · SOON</div>
-      <div class="rc-title">FAQ</div>
-      <div class="rc-desc">학생들이 자주 묻는 질문<br>모아보기</div>
-    </div>
-    <div class="card-dots" id="card-dots">
-      <div class="card-dot active"></div>
-      <div class="card-dot"></div>
-      <div class="card-dot"></div>
-      <div class="card-dot"></div>
-      <div class="card-dot"></div>
-    </div>
+    <div id="book-mount"></div>
+    <div class="card-dots" id="card-dots"></div>
   </div>
 </section>
 
@@ -255,69 +302,225 @@
     window.location.href = 'https://seung341.github.io/gmuk-school-guide/clubs_site.html';
   });
 
-  // ---------- pinned scroll-triggered cards ----------
-  const revealCards = ['#rc-1', '#rc-2', '#rc-3', '#rc-4', '#rc-5'];
-  const accentColors = { stamp: '#A6392B', amber: '#B9822E', sage: '#4F7A52' };
-  const dots = document.querySelectorAll('.card-dot');
+  // ---------- pinned 3D book (scroll turns the pages) ----------
+  const BASE = 'https://seung341.github.io/gmuk-school-guide/';
+  const PAGES = [
+    { key: 'rules', tag: 'CATEGORY 01 · NOW OPEN', word: 'RULES', ws: 19, icon: '📜', title: '학칙',
+      desc: '휴학 · 복학 · 학점 초과신청<br>학사경고까지 한눈에', href: BASE + 'rules_site.html',
+      c: '#2F5D3A', fg: '#F7F4EC', ac: '#E8C468', glow: '#4F7A52' },
+    { key: 'courses', tag: 'CATEGORY 02 · NOW OPEN', word: 'COURSES', ws: 14.5, icon: '📚', title: '강의 평가',
+      desc: '수강신청 전 꼭 확인하는<br>강의 · 교수 후기', href: BASE + 'course_review_site.html#/courses',
+      c: '#A6392B', fg: '#F7F4EC', ac: '#F3D9A4', glow: '#A6392B' },
+    { key: 'housing', tag: 'CATEGORY 03 · NOW OPEN', word: 'HOUSING', ws: 14.5, icon: '🏠', title: '자취 · 원룸',
+      desc: '보증금, 매물, 동네 정보까지<br>지역 비교부터 계약까지', href: BASE + 'housing_site.html',
+      c: '#9A6B1F', fg: '#FFFDF8', ac: '#FBE3A8', glow: '#B9822E' },
+    { key: 'clubs', tag: 'CATEGORY 04 · NOW OPEN', word: 'CLUBS', ws: 19, icon: '🎉', title: '동아리 · 학생회',
+      desc: '학생 단체 26곳 소개<br>인스타그램까지 한눈에', href: BASE + 'clubs_site.html',
+      c: '#1E2A35', fg: '#F7F4EC', ac: '#E8C468', glow: '#C9A227' },
+    { key: 'faq', tag: 'CATEGORY 05 · SOON', word: 'FAQ', ws: 26, icon: '❓', title: 'FAQ',
+      desc: '학생들이 자주 묻는 질문<br>모아보기 — 준비 중이에요', soon: true,
+      c: '#F1ECDD', fg: '#1E2A35', ac: '#A6392B', glow: '#B9822E' },
+    { key: 'end', kind: 'end', c: '#062616', fg: '#F7F4EC', ac: '#E8C468', glow: '#B9822E' }
+  ];
+  const END_LINKS = [
+    ['01', '학칙', BASE + 'rules_site.html'],
+    ['02', '강의 평가', BASE + 'course_review_site.html#/courses'],
+    ['03', '자취 · 원룸', BASE + 'housing_site.html'],
+    ['04', '동아리 · 학생회', BASE + 'clubs_site.html'],
+    ['↗', 'Mason Korea 공식 홈페이지', 'https://masonkorea.gmu.edu']
+  ];
+  const GLOWS = ['#A6392B'].concat(PAGES.map(p => p.glow));
   const glow = document.getElementById('cards-glow');
 
-  gsap.set('#cards-pin', { perspective: 1000 });
-  gsap.to('.rc-icon', { scale: 1.08, duration: 1.6, repeat: -1, yoyo: true, ease: 'sine.inOut' });
 
-  function setActiveCard(idx) {
-    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
-    const accent = document.querySelector(revealCards[idx]).dataset.accent;
-    glow.style.background = 'radial-gradient(circle at 50% 50%, ' + accentColors[accent] + ' 0%, transparent 65%)';
-    glow.style.opacity = 0.55;
+  const S = '<polygon points="0,-10 3,-3 10,-3 4,2 6,10 0,5 -6,10 -4,2 -10,-3 -3,-3"/>';
+  const ART = {
+    rules: '<svg viewBox="0 0 320 400" aria-hidden="true">' +
+      '<ellipse cx="160" cy="352" rx="110" ry="14" fill="rgba(0,0,0,.18)"/>' +
+      '<g transform="rotate(-7 150 210)"><rect x="62" y="82" width="176" height="236" rx="12" class="f" opacity=".45"/></g>' +
+      '<rect x="78" y="70" width="176" height="236" rx="12" class="f"/>' +
+      '<rect x="98" y="96" width="90" height="14" rx="7" class="c"/>' +
+      '<g class="c" opacity=".38"><rect x="98" y="134" width="136" height="9" rx="4.5"/><rect x="98" y="156" width="120" height="9" rx="4.5"/><rect x="98" y="178" width="136" height="9" rx="4.5"/><rect x="98" y="200" width="100" height="9" rx="4.5"/><rect x="98" y="222" width="128" height="9" rx="4.5"/></g>' +
+      '<g class="sc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M100 262l9 9 17-19"/></g><rect x="140" y="258" width="64" height="9" rx="4.5" class="c" opacity=".38"/>' +
+      '<circle cx="232" cy="292" r="42" class="a"/><circle cx="232" cy="292" r="31" class="sc" stroke-width="3" stroke-dasharray="4 5"/>' +
+      '<path d="M214 292l12 12 24-26" class="sf" stroke="var(--c)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<polygon points="42,62 112,34 182,62 112,90" class="a"/><path d="M76 78v30c0 12 72 12 72 0v-30" class="a" opacity=".8"/><line x1="182" y1="62" x2="182" y2="108" class="sa" stroke-width="4"/><circle cx="182" cy="112" r="7" class="a"/></svg>',
+    courses: '<svg viewBox="0 0 320 400" aria-hidden="true">' +
+      '<ellipse cx="160" cy="360" rx="118" ry="14" fill="rgba(0,0,0,.18)"/>' +
+      '<rect x="52" y="304" width="220" height="44" rx="7" class="f"/><rect x="70" y="316" width="150" height="6" rx="3" class="c" opacity=".35"/>' +
+      '<g transform="rotate(-3 160 270)"><rect x="70" y="256" width="190" height="44" rx="7" class="a"/><rect x="88" y="268" width="90" height="6" rx="3" class="c" opacity=".4"/></g>' +
+      '<g transform="rotate(4 150 220)"><rect x="60" y="208" width="196" height="44" rx="7" class="f" opacity=".92"/><rect x="78" y="220" width="120" height="6" rx="3" class="c" opacity=".35"/></g>' +
+      '<g transform="rotate(-2 160 170)"><rect x="82" y="160" width="170" height="44" rx="7" class="a" opacity=".9"/></g>' +
+      '<path d="M96 40h184a22 22 0 0 1 22 22v62a22 22 0 0 1-22 22H178l-34 30v-30H96a22 22 0 0 1-22-22V62a22 22 0 0 1 22-22z" class="f"/>' +
+      '<g class="c"><g transform="translate(112 93)">' + S.replace('points=', 'points=') + '</g><g transform="translate(144 93) scale(1.2)">' + S + '</g><g transform="translate(180 93) scale(1.4)">' + S + '</g><g transform="translate(220 93) scale(1.2)">' + S + '</g><g transform="translate(254 93)" opacity=".3">' + S + '</g></g>' +
+      '<g transform="rotate(32 264 214)"><rect x="252" y="150" width="24" height="108" rx="4" class="a"/><polygon points="252,258 276,258 264,284" class="f"/></g></svg>',
+    housing: '<svg viewBox="0 0 320 400" aria-hidden="true">' +
+      '<ellipse cx="160" cy="352" rx="130" ry="14" fill="rgba(0,0,0,.2)"/>' +
+      '<rect x="212" y="170" width="76" height="178" rx="6" class="f" opacity=".5"/><g class="a" opacity=".7"><rect x="226" y="190" width="18" height="18" rx="3"/><rect x="256" y="190" width="18" height="18" rx="3"/><rect x="226" y="226" width="18" height="18" rx="3"/><rect x="256" y="226" width="18" height="18" rx="3"/></g>' +
+      '<rect x="62" y="206" width="160" height="142" rx="8" class="f"/><polygon points="44,212 142,126 240,212" class="a"/><rect x="186" y="132" width="22" height="48" class="a" opacity=".85"/>' +
+      '<path d="M124 348v-61a19 19 0 0 1 38 0v61z" class="c"/><circle cx="153" cy="310" r="3.5" class="a"/>' +
+      '<g class="a"><rect x="82" y="238" width="30" height="30" rx="4"/><rect x="172" y="238" width="30" height="30" rx="4"/></g><g class="sc" stroke-width="3"><path d="M97 238v30M82 253h30M187 238v30M172 253h30"/></g>' +
+      '<g transform="translate(250 322) rotate(-18)"><circle cx="0" cy="0" r="17" class="a"/><circle cx="0" cy="0" r="7" class="c"/><rect x="14" y="-5" width="50" height="10" rx="3" class="a"/><rect x="46" y="4" width="8" height="14" class="a"/><rect x="58" y="4" width="8" height="10" class="a"/></g>' +
+      '<circle cx="40" cy="300" r="26" class="f" opacity=".75"/><rect x="36" y="318" width="8" height="30" class="f" opacity=".75"/></svg>',
+    clubs: '<svg viewBox="0 0 320 400" aria-hidden="true">' +
+      '<polygon points="160,0 60,300 260,300" class="f" opacity=".07"/>' +
+      '<path d="M8 66 Q160 128 312 66" class="sf" stroke-width="3"/>' +
+      '<polygon points="30,76 58,80 40,106" class="a"/><polygon points="76,90 104,96 90,122" class="f"/><polygon points="122,100 150,104 138,130" class="a"/><polygon points="170,104 198,100 188,128" class="f"/><polygon points="218,98 246,90 238,118" class="a"/><polygon points="264,86 292,76 288,104" class="f"/>' +
+      '<g><ellipse cx="256" cy="176" rx="24" ry="30" class="a"/><path d="M256 206 q-8 40 6 76" class="sa" stroke-width="2.5"/><ellipse cx="62" cy="190" rx="20" ry="26" class="f"/><path d="M62 216 q10 36 -6 72" class="sf" stroke-width="2.5"/></g>' +
+      '<ellipse cx="160" cy="354" rx="124" ry="14" fill="rgba(0,0,0,.22)"/>' +
+      '<g><circle cx="76" cy="244" r="25" class="a"/><path d="M42 340c0-38 16-60 34-60s34 22 34 60z" class="a"/></g>' +
+      '<g><circle cx="160" cy="214" r="30" class="f"/><path d="M118 340c0-46 18-72 42-72s42 26 42 72z" class="f"/><g transform="rotate(-24 200 250)"><rect x="196" y="224" width="12" height="52" rx="3" class="a"/><polygon points="200,224 238,208 238,260 200,248" class="a"/></g></g>' +
+      '<g><circle cx="248" cy="250" r="25" class="f" opacity=".82"/><path d="M214 340c0-38 16-60 34-60s34 22 34 60z" class="f" opacity=".82"/></g>' +
+      '<g class="a"><polygon points="120,180 124,192 137,192 127,200 131,212 120,205 109,212 113,200 103,192 116,192" transform="translate(40 -118) scale(.8)"/></g></svg>',
+    faq: '<svg viewBox="0 0 320 400" aria-hidden="true">' +
+      '<ellipse cx="160" cy="356" rx="108" ry="12" fill="rgba(0,0,0,.14)"/>' +
+      '<path d="M70 70h180a30 30 0 0 1 30 30v120a30 30 0 0 1-30 30H150l-48 46v-46H70a30 30 0 0 1-30-30V100a30 30 0 0 1 30-30z" class="f"/>' +
+      '<text x="160" y="206" text-anchor="middle" font-family="Noto Serif KR, serif" font-weight="700" font-size="150" class="c">?</text>' +
+      '<g transform="rotate(8 240 300)"><path d="M200 258h64a22 22 0 0 1 22 22v28a22 22 0 0 1-22 22h-10v26l-34-26h-20a22 22 0 0 1-22-22v-28a22 22 0 0 1 22-22z" class="a"/><text x="232" y="312" text-anchor="middle" font-family="Noto Serif KR, serif" font-weight="700" font-size="46" class="c" fill="#fff">!</text></g>' +
+      '<circle cx="42" cy="46" r="7" class="a"/><circle cx="276" cy="44" r="5" class="f" opacity=".6"/><circle cx="296" cy="64" r="3" class="a"/></svg>',
+    end: '<svg viewBox="0 0 240 150" aria-hidden="true">' +
+      '<path d="M8 128 C 60 128, 70 60, 120 70 S 170 40, 196 36" class="sa" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>' +
+      '<polygon points="198,32 150,52 168,70" class="f"/><polygon points="198,32 168,70 164,92" class="a"/><polygon points="168,70 164,92 150,52" class="f" opacity=".55"/></svg>'
+  };
+
+  function spInner(p, side) {
+    const L = side !== 'right', R = side !== 'left';
+    const style = '--c:' + p.c + ';--fg:' + p.fg + ';--ac:' + p.ac + ';--ws:' + (p.ws || 18);
+    let h = '<div class="sp-bg"></div>';
+    if (p.kind === 'end') {
+      if (L) h += '<div class="sp-tag mono">THE END</div><div class="sp-end-head">이제,<br>직접<br>둘러보세요</div><div class="sp-art small">' + ART.end + '</div>';
+      if (R) h += '<ul class="sp-end-links">' + END_LINKS.map(function (l) {
+        const ext = l[2].indexOf('masonkorea') !== -1;
+        return '<li><a href="' + l[2] + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span><span class="n">' + l[0] + '</span>' + l[1] + '</span><span class="go">' + (ext ? '↗' : '→') + '</span></a></li>';
+      }).join('') + '</ul>';
+    } else {
+      if (R) h += '<div class="sp-word">' + p.word + '</div>';
+      if (L) h += '<div class="sp-tag mono">' + p.tag + '</div><div class="sp-art">' + ART[p.key] + '</div>';
+      if (R && !L) h += '<div class="sp-tag mono" style="left:calc(var(--u) * 54)">' + p.tag + '</div>';
+      if (R) h += '<div class="sp-info"><div class="sp-title">' + p.title + '</div><div class="sp-desc">' + p.desc + '</div>' +
+        (p.soon ? '<div class="sp-soon mono">COMING SOON</div>' : '<a class="sp-link mono" href="' + p.href + '">바로가기 →</a>') + '</div>';
+    }
+    return '<div class="sp"' + (side === 'left' ? ' aria-hidden="true"' : '') + ' style="' + style + '">' + h + '</div>';
   }
 
-  const cardTl = gsap.timeline({
-    onUpdate: function () {
-      revealCards.forEach((sel) => {
-        const el = document.querySelector(sel);
-        const op = parseFloat(el.style.opacity || '0');
-        el.style.pointerEvents = op > 0.5 ? 'auto' : 'none';
+  function coverHtml() {
+    return '<div class="cv-eyebrow mono">STUDENT LIFE GUIDE</div>' +
+      '<div class="cv-title">우리 학교<br>생활 가이드</div><div class="cv-rule"></div>' +
+      '<div class="cv-sub">Mason Korea 학생이 만든<br>무료 가이드북</div>' +
+      '<div class="cv-foot mono">SONGDO · INCHEON</div>';
+  }
+
+  function buildBook(single) {
+    const mount = document.getElementById('book-mount');
+    const dotsEl = document.getElementById('card-dots');
+    const total = PAGES.length;              // 6 spreads → 6 leaves, 7 dots (cover + 6)
+    const shades = '<div class="shade shade-under"></div><div class="shade shade-flip"></div><div class="spine-shade"></div>';
+    let html = '<div id="book"' + (single ? ' class="single"' : '') + '>';
+
+    // base page under everything (right page of the last spread)
+    const last = PAGES[total - 1];
+    html += '<div class="leaf leaf-base"><div class="face front is-right">' + spInner(last, single ? 'both' : 'right') + shades + '</div></div>';
+
+    for (let j = 0; j < total; j++) {
+      const frontInner = j === 0
+        ? '<div class="cover" style="position:absolute;inset:0;">' + coverHtml() + '</div>'
+        : spInner(PAGES[j - 1], single ? 'both' : 'right');
+      const backInner = single ? '<div class="blank" style="position:absolute;inset:0;"></div>' : spInner(PAGES[j], 'left');
+      html += '<div class="leaf" data-j="' + j + '">' +
+        '<div class="face front is-right">' + frontInner + shades + '</div>' +
+        '<div class="face back is-left">' + backInner + '<div class="shade shade-flip"></div><div class="spine-shade"></div></div>' +
+        '</div>';
+    }
+    html += '</div>';
+    mount.innerHTML = html;
+    dotsEl.innerHTML = new Array(total + 1).fill('<div class="card-dot"></div>').join('');
+
+    const book = mount.querySelector('#book');
+    const baseEl = mount.querySelector('.leaf-base');
+    const leafEls = Array.prototype.slice.call(mount.querySelectorAll('.leaf[data-j]'));
+    const dots = Array.prototype.slice.call(dotsEl.querySelectorAll('.card-dot'));
+
+    // initial states
+    if (!single) gsap.set(book, { xPercent: -25 });
+    gsap.set(leafEls, { rotateY: 0 });
+    leafEls.forEach(function (el, j) {
+      if (j > 0) gsap.set(el.querySelector('.front .shade-under'), { opacity: 0.4 });
+      gsap.set(el.querySelector('.back .shade-flip'), { opacity: 0.4 });
+    });
+    gsap.set(baseEl.querySelector('.shade-under'), { opacity: 0.4 });
+
+    function layers() {
+      leafEls.forEach(function (el, j) {
+        const flipped = gsap.getProperty(el, 'rotateY') < -90;
+        el.style.zIndex = flipped ? (20 + j) : (100 - j);
+        el.querySelector('.front').style.pointerEvents = flipped ? 'none' : 'auto';
+        el.querySelector('.back').style.pointerEvents = flipped ? 'auto' : 'none';
       });
-    },
-    scrollTrigger: {
-      trigger: '#cards-section',
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: 1,
-      pin: '#cards-pin',
-      onUpdate: (self) => {
-        const idx = Math.min(revealCards.length - 1, Math.floor(self.progress * revealCards.length));
-        setActiveCard(idx);
+    }
+    layers();
+
+    const D = 1.7, GAP = 2.6, T0 = 0.3;
+    const arrivals = [];
+    let activeIdx = -1;
+    function setActive(idx) {
+      if (idx === activeIdx) return;
+      activeIdx = idx;
+      dots.forEach(function (d, i) { d.classList.toggle('active', i === idx); });
+      glow.style.background = 'radial-gradient(circle at 50% 50%, ' + GLOWS[idx] + ' 0%, transparent 65%)';
+      glow.style.opacity = 0.5;
+    }
+    setActive(0);
+
+    const tl = gsap.timeline({
+      onUpdate: function () {
+        layers();
+        let idx = 0;
+        arrivals.forEach(function (a, k) { if (tl.time() >= a - D * 0.35) idx = k + 1; });
+        setActive(idx);
       },
-      onLeave: () => { glow.style.opacity = 0; },
-      onEnterBack: () => { setActiveCard(revealCards.length - 1); }
-    }
+      scrollTrigger: {
+        trigger: '#cards-section', start: 'top top', end: 'bottom bottom', scrub: 1.1, pin: '#cards-pin',
+        refreshPriority: 2, invalidateOnRefresh: true,
+        onLeave: function () { glow.style.opacity = 0; },
+        onEnterBack: function () { glow.style.opacity = 0.5; }
+      }
+    });
+
+    leafEls.forEach(function (el, j) {
+      const t = T0 + j * GAP;
+      const under = j + 1 < total ? leafEls[j + 1].querySelector('.front .shade-under') : baseEl.querySelector('.shade-under');
+      tl.to(el, { rotateY: -180, duration: D, ease: 'sine.inOut' }, t);
+      // lift + soft bend while the page is in the air (gives the paper some life)
+      tl.to(el, { z: 46, skewY: -2.6, duration: D / 2, ease: 'sine.out' }, t);
+      tl.to(el, { z: 0, skewY: 0, duration: D / 2, ease: 'sine.in' }, t + D / 2);
+      tl.to(el.querySelector('.front .shade-flip'), { opacity: 0.32, duration: D * 0.5, ease: 'power1.in' }, t);
+      tl.to(el.querySelector('.back .shade-flip'), { opacity: 0, duration: D * 0.5, ease: 'power1.out' }, t + D * 0.5);
+      tl.to(under, { opacity: 0, duration: D, ease: 'power1.out' }, t);
+      if (j === 0 && !single) tl.to(book, { xPercent: 0, duration: D, ease: 'power2.inOut' }, t);
+      if (single) tl.to(el, { opacity: 0, duration: 0.3, ease: 'none' }, t + D - 0.3);
+      arrivals.push(t + D);
+    });
+    tl.to({}, { duration: 0.8 }, T0 + (total - 1) * GAP + D);
+
+    const st = tl.scrollTrigger;
+    dots.forEach(function (d, k) {
+      d.addEventListener('click', function () {
+        const t = k === 0 ? 0 : arrivals[k - 1] + 0.02;
+        window.scrollTo({ top: st.start + (t / tl.duration()) * (st.end - st.start), behavior: 'smooth' });
+      });
+    });
+
+    return function cleanup() {
+      mount.innerHTML = '';
+      dotsEl.innerHTML = '';
+      glow.style.opacity = 0;
+    };
+  }
+
+  const mm = gsap.matchMedia();
+  mm.add({ wide: '(min-width: 721px)', narrow: '(max-width: 720px)' }, function (ctx) {
+    return buildBook(!!ctx.conditions.narrow);
   });
-
-  revealCards.forEach((sel, i) => {
-    const el = document.querySelector(sel);
-    const inner = el.querySelectorAll('.rc-icon, .rc-tag, .rc-title, .rc-desc');
-    const dir = i % 2 === 0 ? -1 : 1;
-    const label = i;
-
-    if (i > 0) {
-      const prevEl = document.querySelector(revealCards[i - 1]);
-      const prevDir = (i - 1) % 2 === 0 ? -1 : 1;
-      cardTl.to(prevEl, {
-        opacity: 0, scale: 0.75, x: prevDir * -90, y: -30, rotateY: prevDir * -28, duration: 1, ease: 'power2.in'
-      }, label - 0.15);
-    }
-
-    gsap.set(el, { x: dir * 90, y: 40, scale: 0.7, rotateY: dir * 30 });
-    cardTl.to(el, {
-      opacity: 1, scale: 1, x: 0, y: 0, rotateY: 0, duration: 1.1, ease: 'power3.out'
-    }, i > 0 ? label - 0.15 : 0);
-    cardTl.to(inner, {
-      opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: 'power2.out'
-    }, (i > 0 ? label - 0.15 : 0) + 0.3);
-    cardTl.to({}, { duration: 0.6 }); // 잠깐 머무는 구간
-  });
-  cardTl.to(revealCards[revealCards.length - 1], { opacity: 0, scale: 0.8, x: -90, y: -30, rotateY: -28, duration: 1, ease: 'power2.in' });
 
   // ---------- horizontal showcase ----------
   const track = document.getElementById('horiz-track');
@@ -333,6 +536,7 @@
       end: () => '+=' + (getScrollDistance() + window.innerHeight),
       scrub: 0.6,
       pin: '#horiz-pin',
+      refreshPriority: 1,
       invalidateOnRefresh: true
     }
   });
