@@ -114,10 +114,11 @@
   .sp-bg {
     position: absolute; inset: 0;
     background-image:
-      radial-gradient(circle at 18% 18%, rgba(255,255,255,.16), transparent 42%),
-      radial-gradient(circle at 88% 92%, rgba(0,0,0,.22), transparent 50%),
-      radial-gradient(rgba(255,255,255,.09) 1px, transparent 1.6px);
-    background-size: auto, auto, 14px 14px;
+      radial-gradient(circle at 18% 18%, rgba(255,255,255,.13), transparent 45%),
+      radial-gradient(circle at 88% 92%, rgba(0,0,0,.18), transparent 52%),
+      url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E");
+    background-size: auto, auto, 260px 260px, 420px 420px;
   }
   .sp-word {
     position: absolute; left: calc(var(--u) * 55); top: calc(var(--u) * 9);
@@ -198,6 +199,38 @@
   #outro { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px; }
   #outro h2 { font-family: 'Noto Serif KR', serif; font-size: clamp(28px, 6vw, 50px); opacity: 0; }
   #outro p.mono { margin-top: 10px; font-size: 12px; letter-spacing: 0.15em; color: rgba(247,244,236,0.6); opacity: 0; }
+
+  /* ---------- hero background art + texture ---------- */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(247,244,236,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(247,244,236,.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 78%);
+            mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 78%);
+  }
+  #hero { overflow: hidden; }
+  #hero > *:not(.hero-art) { position: relative; z-index: 1; }
+  .hero-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .hero-note { position: absolute !important; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 10.5px; letter-spacing: .14em; color: rgba(247,244,236,.38); margin: 0 !important; max-width: none !important; opacity: 1 !important; }
+
+  .hero-art::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(201,162,75,.10), transparent 70%); }
+  .hero-art svg { position: absolute; left: 50%; top: 50%; width: min(100vw, 1500px); height: auto; transform: translate(-50%, -50%); overflow: visible; }
+  .hero-art text { fill: none; stroke: #C9A24B; stroke-opacity: .36; stroke-width: 1.5; font-family: 'Young Serif', 'Noto Serif KR', serif; font-weight: 400; stroke-linejoin: round; animation: draw-text var(--dur) cubic-bezier(.45,0,.2,1) var(--delay) both; }
+  @keyframes draw-text {
+    0%   { stroke-dasharray: var(--L) 99999; stroke-dashoffset: var(--L); }
+    99%  { stroke-dasharray: var(--L) 99999; stroke-dashoffset: 0; }
+    100% { stroke-dasharray: none; stroke-dashoffset: 0; }
+  }
+  @media (max-width: 1100px) { .hero-art text { stroke-width: 2; } }
+  @media (max-width: 720px) { .hero-art text { stroke-width: 3.6; } }
+  @media (prefers-reduced-motion: reduce) { .hero-art text { animation: none; } }
+
+  /* layout: lettering sits in the upper area, main copy in the clear lower area (no overlap) */
+  #hero { padding-top: 35vh; padding-bottom: 56px; }
+  .hero-art { inset: 0 0 auto 0; height: 46%; }
+  .hero-art svg { width: min(92vw, 1100px, 80vh); top: 50%; }
 </style>
 </head>
 <body>
@@ -205,8 +238,14 @@
 <div id="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
 
 <section id="hero">
+<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 1500 656" preserveAspectRatio="xMidYMid meet">
+  <text x="750" y="132" text-anchor="middle" font-size="140" textLength="700" lengthAdjust="spacing" style="--L:900px;--dur:2.6s;--delay:.2s">GEORGE</text>
+  <text x="750" y="460" text-anchor="middle" font-size="400" textLength="1400" lengthAdjust="spacingAndGlyphs" style="--L:3700px;--dur:4.2s;--delay:.6s">MASON</text>
+  <text x="750" y="592" text-anchor="middle" font-size="78" textLength="1160" lengthAdjust="spacing" style="--L:640px;--dur:3.2s;--delay:1.6s">UNIVERSITY KOREA</text>
+</svg></div>
+<div class="hero-note mono">비공식 · 학생이 만든 가이드</div>
   <div class="eyebrow mono">STUDENT LIFE GUIDE</div>
-  <h1>우리 학교 생활,<br>한 곳에서</h1>
+  <h1>우리 학교 생활</h1>
   <p>강의 후기부터 자취, 동아리까지 — 학교 생활에 필요한 모든 정보를 모으고 있어요.</p>
   <button class="cta-btn" id="hero-cta">둘러보기 ↓</button>
 </section>
@@ -276,11 +315,12 @@
   gsap.registerPlugin(ScrollTrigger);
 
   // ---------- hero ----------
-  gsap.timeline({ defaults: { ease: 'power3.out' } })
-    .to('#hero .eyebrow', { opacity: 1, y: -6, duration: 0.6 })
-    .to('#hero h1', { opacity: 1, y: -10, duration: 0.9 }, '-=0.3')
-    .to('#hero p', { opacity: 1, y: -6, duration: 0.7 }, '-=0.4')
-    .to('#hero .cta-btn', { opacity: 1, duration: 0.6 }, '-=0.3');
+  // text fades in slowly once the outline lettering has finished drawing (~4.8s)
+  gsap.timeline({ delay: 4.6, defaults: { ease: 'power2.out' } })
+    .to('#hero .eyebrow', { opacity: 1, y: -6, duration: 1.2 })
+    .to('#hero h1', { opacity: 1, y: -10, duration: 1.6 }, '-=0.6')
+    .to('#hero p', { opacity: 1, y: -6, duration: 1.3 }, '-=0.8')
+    .to('#hero .cta-btn', { opacity: 1, duration: 1.1 }, '-=0.6');
 
   document.getElementById('hero-cta').addEventListener('click', () => {
     document.getElementById('cards-section').scrollIntoView({ behavior: 'smooth' });
